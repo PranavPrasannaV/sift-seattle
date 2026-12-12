@@ -67,8 +67,14 @@ def extract(url: str, depth: str = "advanced", timeout: int = 60) -> dict[str, A
         if mode() == "sdk":
             from tavily import TavilyClient
 
-            doc = TavilyClient(api_key=os.environ["TAVILY_API_KEY"]).extract(
-                urls=[url], extract_depth=depth, format="markdown", timeout=timeout)
+            try:
+                doc = TavilyClient(api_key=os.environ["TAVILY_API_KEY"]).extract(
+                    urls=[url], extract_depth=depth, format="markdown", timeout=timeout)
+            except Exception:  # noqa: BLE001
+                if not shutil.which("tvly"):
+                    raise
+                # The key was refused or the call failed: use the signed-in CLI.
+                doc = _cli(["extract", url, "--extract-depth", depth], timeout + 15)
         else:
             doc = _cli(["extract", url, "--extract-depth", depth], timeout + 15)
         _count("extract")
@@ -108,16 +114,22 @@ def search(query: str, max_results: int = 5, depth: str = "advanced",
             kwargs["time_range"] = time_range
         if include_domains:
             kwargs["include_domains"] = include_domains
-        doc = TavilyClient(api_key=os.environ["TAVILY_API_KEY"]).search(query, **kwargs)
-    else:
-        args = ["search", query, "--depth", depth, "--max-results", str(max_results)]
-        if topic:
-            args += ["--topic", topic]
-        if time_range:
-            args += ["--time-range", time_range]
-        if include_domains:
-            args += ["--include-domains", ",".join(include_domains)]
-        doc = _cli(args, timeout + 15)
+        try:
+            doc = TavilyClient(api_key=os.environ["TAVILY_API_KEY"]).search(query, **kwargs)
+            _count("search")
+            return doc.get("results") or []
+        except Exception:  # noqa: BLE001
+            if not shutil.which("tvly"):
+                raise
+            # The key was refused or the call failed: use the signed-in CLI.
+    args = ["search", query, "--depth", depth, "--max-results", str(max_results)]
+    if topic:
+        args += ["--topic", topic]
+    if time_range:
+        args += ["--time-range", time_range]
+    if include_domains:
+        args += ["--include-domains", ",".join(include_domains)]
+    doc = _cli(args, timeout + 15)
     _count("search")
     if isinstance(doc, list):  # the CLI wraps multi-query output in a list
         doc = doc[0] if doc else {}

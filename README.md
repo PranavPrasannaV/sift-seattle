@@ -74,7 +74,7 @@ All codes were checked against the page text; none were dropped. Neither the KIN
 
 ## Run it
 
-Requires Python 3.11+.
+Requires Python 3.11 or newer (built on 3.12).
 
 ```bash
 python -m venv .venv
@@ -87,11 +87,13 @@ python scripts/seed_seattle.py    # sample kitchen + a baseline of the four live
 python -m pullsheet.main          # then open http://127.0.0.1:8000/live
 ```
 
-No Tavily key? `curl -fsSL https://cli.tavily.com/install.sh | bash && tvly login` and leave `TAVILY_API_KEY` empty: Sift falls back to the signed-in `tvly` command.
+No Tavily key? Install Tavily's `tvly` command-line client, run `tvly login` once, and leave `TAVILY_API_KEY` empty: Sift uses the signed-in `tvly` command instead. (This build was run that way.)
 
 The seed script takes a baseline of the four pages and then takes two real, current notices (KIND granola and Post cereal) back out of it. When the app starts, the watcher finds them as new and runs the whole chain by itself. That replay is the only staging in the demo, and it is why the demo does not depend on a recall happening to be published during a five-minute slot. **Replay** on the screen does the same thing again; **Check now** runs a check without waiting.
 
-Useful options: `--port 8010`, `--no-live` (serve without watching), `SIFT_WATCH_INTERVAL` (seconds between checks, default 120). Each check costs four Tavily extracts, so do not leave a short interval running overnight on a free plan.
+A two-minute walkthrough is in [docs/DEMO.md](docs/DEMO.md).
+
+Useful options: `--port 8010` (if 8000 is taken), `--no-live` (serve without watching), `SIFT_WATCH_INTERVAL` (seconds between checks, default 120). Each check costs four Tavily extracts, so do not leave a short interval running overnight on a free plan.
 
 Tests: `python -m pytest -q`. On the build machine (Windows): 450 pass, 1 fails. The failing test, `test_network_off`, fails the same way on the original Sift on Windows, because it blocks the local socket pair Windows uses to start an event loop; it is not caused by today's changes.
 
