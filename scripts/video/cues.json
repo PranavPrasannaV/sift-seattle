@@ -1,0 +1,67 @@
+[
+ {
+  "id": "c01",
+  "voice": "A",
+  "text": "Hi, I'm Pranav, and I'm Om. This is Sift, for the Ready for Anything track."
+ },
+ {
+  "id": "c02",
+  "voice": "B",
+  "text": "Seattle Public Schools feeds about fifty thousand students in a hundred and two schools, and breakfast and lunch are now free for all of them, about twenty thousand meals a day. When food is recalled, every kitchen has to find a notice, read it, and check whether the case on its shelf is the one named."
+ },
+ {
+  "id": "c03",
+  "voice": "B",
+  "text": "We measured this morning. The FDA's data feed lists a recall a median of thirty-six days late. The state and King County pages have no feed at all."
+ },
+ {
+  "id": "c04",
+  "voice": "A",
+  "text": "So Sift watches these four pages with Tavily on its own. I'll make it forget one notice, so you can watch it find it again, live."
+ },
+ {
+  "id": "c05",
+  "voice": "A",
+  "text": "Tavily Extract compares the page with the last time, and spots a new link: a peanut recall on the Washington State page. Tavily fetches the notice. Claude reads it."
+ },
+ {
+  "id": "c06",
+  "voice": "B",
+  "text": "There's the pull sheet. Eight cases in our sample kitchen, Dry Storage One, Shelf A, matched on the lot code. Nobody asked it anything."
+ },
+ {
+  "id": "c07",
+  "voice": "A",
+  "text": "Claude read the company, the hazard and the lot codes, each with the exact sentence it came from. It also judged that this reaches Washington: it shipped nationwide. And Tavily Search plus Claude found the company's other brands, with sources."
+ },
+ {
+  "id": "c08",
+  "voice": "A",
+  "text": "Claude never decides what to pull. Code drops any code that isn't on the page, and then the deterministic matcher decides. This cereal recall: twenty-two products, two hundred sixty-two codes. Recalled lot: pull. Same barcode, unlisted lot: Sift says so and leaves it to a person. No lot: held."
+ },
+ {
+  "id": "c09",
+  "voice": "B",
+  "text": "Nothing is cleared without a name. And here's what the official feed knows about this recall today: nothing."
+ },
+ {
+  "id": "c10",
+  "voice": "B",
+  "text": "No spreadsheet needed for a real kitchen. Photograph a case label. This is a test label. Claude reads it into a row. You check it and add it."
+ },
+ {
+  "id": "c11",
+  "voice": "A",
+  "text": "Matched straight away. That lot is recalled too."
+ },
+ {
+  "id": "c12",
+  "voice": "A",
+  "text": "Tavily watches, fetches, and searches. Claude reads the notices, makes the Washington call, finds the brands, and reads the photos. My earlier matcher makes the decision."
+ },
+ {
+  "id": "c13",
+  "voice": "B",
+  "text": "Next, one real Seattle kitchen for a month."
+ }
+]

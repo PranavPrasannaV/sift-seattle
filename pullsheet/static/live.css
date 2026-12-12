@@ -164,7 +164,7 @@ input { caret-color: var(--green-800); }
 .rail__item.is-active, .rail__item.is-active:hover { background: var(--green-800); color: var(--text-inverse); }
 
 /* ---- the surface: body on the left, pane on the right ---------------- */
-.main { margin-left: var(--nav-w); padding: var(--space-4) var(--space-6) var(--space-7); }
+.main { margin-left: var(--nav-w); padding: var(--space-4) var(--space-6) 168px; }  /* room to scroll the last section clear of the bottom edge */
 .surface { display: flex; align-items: flex-start; gap: var(--space-6); }
 .body { flex: 1 1 auto; min-width: 0; }
 .pane {
