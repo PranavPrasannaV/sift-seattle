@@ -41,6 +41,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# Public deploys: reading is open, but every request that changes something or
+# spends Claude/Tavily credits (Replay, Check now, sign-off, photo upload) needs
+# the shared password. Off unless SIFT_PASSWORD is set, so local runs are unchanged.
+@app.middleware("http")
+async def _write_lock(request, call_next):
+    import base64, hmac, os
+    from fastapi.responses import Response
+
+    secret = os.getenv("SIFT_PASSWORD")
+    if secret and request.method not in ("GET", "HEAD", "OPTIONS"):
+        given = ""
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("basic "):
+            try:
+                given = base64.b64decode(auth[6:]).decode().partition(":")[2]
+            except Exception:  # noqa: BLE001
+                given = ""
+        if not hmac.compare_digest(given, secret):
+            return Response("Password needed for this action.", status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="Sift"'})
+    return await call_next(request)
+
+
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.globals["label_for"] = label_for
 templates.env.globals["PROVENANCE_LABELS"] = LABELS

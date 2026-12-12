@@ -1,0 +1,19 @@
+# Render Blueprint: New > Blueprint > pick this repo. Keys are asked for at
+# creation and never stored in the repo.
+services:
+  - type: web
+    name: sift-seattle
+    runtime: python
+    plan: starter            # always-on: the watcher must keep running (free plans sleep)
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/seed_seattle.py && python -m pullsheet.main --host 0.0.0.0 --port $PORT
+    healthCheckPath: /live
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: SIFT_PASSWORD   # shared password for Replay, Check now, sign-off, photo upload
+        sync: false
