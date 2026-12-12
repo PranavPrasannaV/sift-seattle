@@ -2,10 +2,12 @@
    real destination is a clipboard in a walk-in freezer, not a screen. */
 @page { size: letter portrait; margin: 0.5in; }
 
-.topbar, .clearing form, .two-actions, .crumb, nav { display: none !important; }
+.bar, .rail, .topbar, .clearing form, .two-actions, .crumb, nav { display: none !important; }
 
-body { background: #fff; font-size: 9.5pt; }
-main { max-width: none; padding: 0; }
+body { background: #fff; font-size: 9.5pt; padding-top: 0; }
+main { max-width: none; padding: 0; margin: 0; }
+.banner { margin: 0 0 .5rem; }
+table { background: #fff; border-radius: 0; }
 h1 { font-size: 14pt; }
 h2 { font-size: 11pt; }
 
