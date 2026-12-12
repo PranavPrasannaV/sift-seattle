@@ -19,7 +19,6 @@ import re
 import sqlite3
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -49,20 +48,21 @@ def check_sources(conn: sqlite3.Connection) -> list[int]:
     """Fetch every page and compare it with the baseline. Returns new notice ids."""
     new_ids: list[int] = []
 
-    def fetch(src: dict[str, Any]) -> Any:
-        try:
-            return tavily_io.extract(src["url"])
-        except Exception as err:  # noqa: BLE001
-            return err
-
-    with ThreadPoolExecutor(max_workers=len(sources.SOURCES)) as pool:
-        pages = list(pool.map(fetch, sources.SOURCES))
-    for src, page in zip(sources.SOURCES, pages):
+    # All four pages in one Tavily Extract request (the endpoint takes up to 20).
+    pages = tavily_io.extract_many([src["url"] for src in sources.SOURCES])
+    for src in sources.SOURCES:
+        page = pages[src["url"]]
         key, when = src["key"], store.now()
         try:
             if isinstance(page, Exception):
                 raise page
             items = sources.list_items(key, page["content"])
+            # The page's own fingerprint: when it last changed at all, whether or
+            # not the change was a new notice link.
+            seen = store.get_meta(conn, f"page:{key}") or {}
+            if page.get("sha256") and seen.get("sha256") != page["sha256"]:
+                store.set_meta(conn, f"page:{key}", {"sha256": page["sha256"],
+                                                     "changed_at": when})
             state = conn.execute("SELECT baseline_set FROM live_source_state WHERE key = ?",
                                  (key,)).fetchone()
             first_time = not (state and state["baseline_set"])
@@ -486,6 +486,7 @@ def state(conn: sqlite3.Connection) -> dict[str, Any]:
             "status": st["status"] if st else "never", "error": st["error"] if st else None,
             "items_seen": st["items_seen"] if st else 0,
             "from_cache": bool(st["from_cache"]) if st else False,
+            "page_changed_at": (store.get_meta(conn, f"page:{src['key']}") or {}).get("changed_at"),
             "new_count": conn.execute("SELECT COUNT(*) FROM live_notices WHERE source_key = ? "
                                       "AND superseded = 0", (src["key"],)).fetchone()[0]})
     lines = conn.execute("SELECT COUNT(*) FROM inventory_records WHERE superseded_by IS NULL"
@@ -498,7 +499,8 @@ def state(conn: sqlite3.Connection) -> dict[str, Any]:
                     "is_sample": True, "line_count": lines},
         "watch": {**WATCH, "interval_seconds": config.INTERVAL, "model": config.READ_MODEL,
                   "tavily_calls": sum(tavily_io.CALLS.values()),
-                  "claude_calls": reader.CALLS["count"], "tavily_mode": tavily_io.mode()},
+                  "claude_calls": reader.CALLS["count"], "tavily_mode": tavily_io.mode(),
+                  "tavily_via": dict(tavily_io.VIA)},
         "sources": source_rows, "feed": feed_stats, "notices": notices,
     }
 

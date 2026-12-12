@@ -49,9 +49,10 @@ It runs as a loop in the background. Nobody types a question.
 
 **Tavily** (four uses, three of the event's five skills):
 
-- **Monitor.** `pullsheet/live/pipeline.py::check_sources` fetches each page with Tavily Extract on a schedule and compares the links to a saved baseline. This is the page-monitor pattern: a cadence, a baseline, and a diff.
+- **Monitor.** `pullsheet/live/pipeline.py::check_sources` fetches all four pages in one Tavily Extract request on a schedule and compares the links to a saved baseline. This is the page-monitor pattern: a cadence, a baseline, and a diff. The monitor is written out in Tavily's own format in [monitors/Seattle food recall pages/monitor.md](monitors/Seattle%20food%20recall%20pages/monitor.md).
 - **Search / Extract.** Each new notice is fetched with Tavily Extract (advanced depth), including the PDF product list when the notice links one. If a fetch fails, the last good copy is used and the screen says so.
 - **Entity.** `reader.brands_for_firm`: Tavily Search finds the other brand names the recalling firm sells under, each with its source link, so the kitchen knows what else to look for on the shelf.
+- **Runtime.** Every request goes through the official `tavily-python` SDK (`pullsheet/live/tavily_io.py`). A request is tried keyless first, then with `TAVILY_API_KEY` from `.env` if the keyless route is refused, then through a signed-in `tvly` command-line client if there is one, and last from the copy saved on disk. A route that is refused is skipped for five minutes.
 - The watcher is what makes the product possible, not an add-on: without live web fetches the newest record Sift could see would be 12 to 65 days old.
 
 **Claude** (three uses, `pullsheet/live/reader.py`):
@@ -87,13 +88,13 @@ python scripts/seed_seattle.py    # sample kitchen + a baseline of the four live
 python -m pullsheet.main          # then open http://127.0.0.1:8000/live
 ```
 
-No Tavily key? Install Tavily's `tvly` command-line client, run `tvly login` once, and leave `TAVILY_API_KEY` empty: Sift uses the signed-in `tvly` command instead. (This build was run that way.)
+No Tavily key? Leave `TAVILY_API_KEY` empty. The SDK runs keyless, which Tavily allows for Search and Extract (the two endpoints Sift calls) at a lower rate limit. With a key set, the key is the fallback: it is used only when the keyless route is refused, so its credits are not spent otherwise. Set `SIFT_TAVILY_KEY_FIRST=1` to try the key first.
 
 The seed script takes a baseline of the four pages and then takes two real, current notices (KIND granola and Post cereal) back out of it. When the app starts, the watcher finds them as new and runs the whole chain by itself. That replay is the only staging in the demo, and it is why the demo does not depend on a recall happening to be published during a five-minute slot. **Replay** on the screen does the same thing again; **Check now** runs a check without waiting.
 
 A two-minute walkthrough is in [docs/DEMO.md](docs/DEMO.md).
 
-Useful options: `--port 8010` (if 8000 is taken), `--no-live` (serve without watching), `SIFT_WATCH_INTERVAL` (seconds between checks, default 120). Each check costs four Tavily extracts, so do not leave a short interval running overnight on a free plan.
+Useful options: `--port 8010` (if 8000 is taken), `--no-live` (serve without watching), `SIFT_WATCH_INTERVAL` (seconds between checks, default 120). Each check is one Tavily Extract request covering four pages, so do not leave a short interval running overnight on a free plan.
 
 Tests: `python -m pytest -q`. On the build machine (Windows): 450 pass, 1 fails. The failing test, `test_network_off`, fails the same way on the original Sift on Windows, because it blocks the local socket pair Windows uses to start an event loop; it is not caused by today's changes.
 
