@@ -66,9 +66,9 @@ It runs as a loop in the background. Nobody types a question.
 
 | Notice | Found on | Products / codes read | Notice to pull sheet |
 |---|---|---|---|
-| KIND granola, undeclared peanut | WA Department of Health page | 1 product, 3 lot codes | 13 seconds |
-| Post Consumer Brands cereal, choking hazard | FDA page | 22 products, 262 codes, 11 store brands | 66 seconds |
-| Kayem Foods meat and poultry | USDA FSIS page (+ PDF product list) | 68 products, 136 codes | 162 seconds |
+| KIND granola, undeclared peanut | WA Department of Health page | 1 product, 3 lot codes | 13 to 30 seconds over four runs |
+| Post Consumer Brands cereal, choking hazard | FDA page | 22 products, 262 codes, 11 store brands | 66 to 74 seconds over three runs |
+| Kayem Foods meat and poultry | USDA FSIS page (+ PDF product list) | 68 products, 136 codes | 162 seconds, one run |
 
 All codes were checked against the page text; none were dropped. Neither the KIND nor the Post recall was in the FDA data feed when Sift read it (checked 12 December 2026; the feed was last updated 2 December).
 
