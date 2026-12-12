@@ -10,87 +10,93 @@
 <body>
   <a class="skip" href="#sheet">Skip to the pull sheet</a>
 
-  <header class="mast">
-    <div class="mast__brand">
-      <a class="wordmark" href="/">Sift</a>
-      <h1>Live watch &mdash; Seattle</h1>
-    </div>
-
-    <div class="mast__kitchen">
-      <p id="kitchen-name" class="kitchen__name">Loading the kitchen&hellip;</p>
-      <p id="kitchen-note" class="kitchen__note"></p>
-    </div>
-
-    <div class="mast__watch">
-      <p id="watch-line" class="watch__line">Connecting to the watcher&hellip;</p>
-      <p id="watch-meta" class="watch__meta"></p>
-    </div>
-
-    <div class="mast__actions">
-      <button type="button" id="btn-check" class="btn btn--primary">Check now</button>
-      <button type="button" id="btn-replay" class="btn"
-              title="Demo control: forget the newest notice so the watcher finds it again">Replay newest notice</button>
-      <p id="action-status" class="action-status" role="status"></p>
-    </div>
+  <header class="bar">
+    <a class="mark" href="/" aria-label="Sift home">S</a>
+    <h1 class="bar__title">Live watch</h1>
+    <span class="bar__chip" id="kitchen-name">Seattle</span>
+    <span class="spacer"></span>
+    <p id="watch-line" class="watch">Connecting to the watcher&hellip;</p>
+    <p id="action-status" class="action-status" role="status"></p>
+    <button type="button" id="btn-check" class="btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+      Check now
+    </button>
+    <button type="button" id="btn-replay" class="btn btn--primary"
+            title="Demo control: forget the newest notice so the watcher finds it again">Replay newest notice</button>
   </header>
 
-  <main>
-    <section class="sources-wrap" aria-labelledby="sources-h">
-      <h2 id="sources-h" class="sr-only">Pages being watched</h2>
-      <ul id="sources" class="sources"></ul>
-    </section>
+  <nav class="rail" aria-label="Sift">
+    <ul>
+      <li><a class="rail__item" href="/" title="Home" aria-label="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a></li>
+      <li><a class="rail__item" href="/sheet" title="Pull sheet" aria-label="Pull sheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></a></li>
+      <li><a class="rail__item is-active" href="/live" aria-current="page" title="Live watch" aria-label="Live watch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg></a></li>
+    </ul>
+  </nav>
 
-    <section class="stage" aria-labelledby="stage-h">
-      <div class="stage__bar">
-        <h2 id="stage-h">From notice to pull sheet</h2>
-        <p id="stage-total" class="stage__total"></p>
-      </div>
+  <main class="main">
+    <div class="surface">
+      <div class="body">
 
-      <div class="stage__grid">
-        <article class="panel" aria-labelledby="p1-h">
-          <header class="panel__head">
-            <h3 id="p1-h"><span class="panel__n">1</span> The notice</h3>
-          </header>
-          <div id="p1" class="panel__body"></div>
-        </article>
-
-        <article class="panel" aria-labelledby="p2-h">
-          <header class="panel__head">
-            <h3 id="p2-h"><span class="panel__n">2</span> What Claude read</h3>
-          </header>
-          <div id="p2" class="panel__body"></div>
-        </article>
-
-        <article class="panel panel--sheet" id="sheet" aria-labelledby="p3-h" tabindex="-1">
-          <header class="panel__head panel__head--split">
-            <h3 id="p3-h"><span class="panel__n">3</span> Pull sheet</h3>
+        <section class="hero" id="sheet" tabindex="-1" aria-labelledby="sheet-h">
+          <h2 id="sheet-h" class="sr-only">Pull sheet</h2>
+          <div class="hero__row">
+            <div id="p3" class="hero__sheet" aria-live="polite"></div>
             <div class="seg" role="group" aria-label="Where recalls come from">
               <button type="button" id="mode-live" class="seg__btn" aria-pressed="true">Live pages (Tavily)</button>
               <button type="button" id="mode-feed" class="seg__btn" aria-pressed="false">Data feed only</button>
             </div>
-          </header>
-          <div id="p3" class="panel__body" aria-live="polite"></div>
-        </article>
+          </div>
+          <ul id="stats" class="stats" aria-label="The watch in figures"></ul>
+          <p id="kitchen-note" class="kitchen-note"></p>
+        </section>
+
+        <section class="block" aria-labelledby="sources-h">
+          <h2 id="sources-h" class="block__h">Pages watched by Tavily</h2>
+          <ul id="sources" class="sources"></ul>
+        </section>
+
+        <section class="block" aria-labelledby="notices-h">
+          <h2 id="notices-h" class="block__h">Notices found</h2>
+          <ul id="notices" class="notice-list"></ul>
+        </section>
+
+        <section class="block" aria-labelledby="lines-h">
+          <h2 id="lines-h" class="block__h">What to pull</h2>
+          <div id="lines-slot"></div>
+        </section>
+
+        <section class="block records" aria-labelledby="records-h">
+          <h2 id="records-h" class="block__h">Add this kitchen&rsquo;s own records</h2>
+          <p class="records__lede">Photograph a case label or a delivery invoice. Claude copies what is printed into rows. You check them, then add them. Nothing is added until you press the button.</p>
+          <div class="records__pick">
+            <label class="filepick" for="photo">Photograph a case label or delivery invoice</label>
+            <input type="file" id="photo" accept="image/*" capture="environment">
+          </div>
+          <p id="photo-status" class="records__status" role="status"></p>
+          <div id="photo-rows"></div>
+        </section>
       </div>
 
-      <ol id="timeline" class="timeline" aria-label="Steps taken for this notice"></ol>
-    </section>
+      <aside class="pane" aria-label="The selected notice">
+        <section class="pane__block" aria-labelledby="steps-h">
+          <div class="pane__head">
+            <h2 id="steps-h" class="block__h">How it got here</h2>
+            <p id="stage-total" class="stage-total"></p>
+          </div>
+          <ol id="timeline" class="timeline"></ol>
+        </section>
 
-    <section class="notices" aria-labelledby="notices-h">
-      <h2 id="notices-h">Notices found</h2>
-      <ul id="notices" class="notice-list"></ul>
-    </section>
+        <section class="pane__block" aria-labelledby="p2-h">
+          <h2 id="p2-h" class="block__h">What Claude read</h2>
+          <div id="p2"></div>
+        </section>
 
-    <section class="records" aria-labelledby="records-h">
-      <h2 id="records-h">Add this kitchen&rsquo;s own records</h2>
-      <p class="records__lede">Photograph a case label or a delivery invoice. Claude copies what is printed into rows. You check them, then add them. Nothing is added until you press the button.</p>
-      <div class="records__pick">
-        <label class="filepick" for="photo">Photograph a case label or delivery invoice</label>
-        <input type="file" id="photo" accept="image/*" capture="environment">
-      </div>
-      <p id="photo-status" class="records__status" role="status"></p>
-      <div id="photo-rows"></div>
-    </section>
+        <section class="pane__block" aria-labelledby="p1-h">
+          <h2 id="p1-h" class="block__h">The notice, as Tavily fetched it</h2>
+          <div id="p1"></div>
+        </section>
+      </aside>
+    </div>
   </main>
 
   <p id="announcer" class="sr-only" aria-live="polite"></p>

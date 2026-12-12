@@ -304,10 +304,29 @@
     if (typeof w.tavily_calls === 'number') meta.push('Tavily calls ' + w.tavily_calls);
     if (typeof w.claude_calls === 'number') meta.push('Claude calls ' + w.claude_calls);
     if (has(w.model)) meta.push(w.model);
-    $('watch-meta').textContent = meta.join(' · ');
+    renderStats();
 
     if (changed('sources', s.sources)) renderSources();
     renderNotices();
+  }
+
+  function renderStats() {
+    var s = ui.state || {};
+    var w = s.watch || {};
+    var k = s.kitchen || {};
+    var feed = s.feed || {};
+    var n = Array.isArray(s.sources) ? s.sources.length : 0;
+    var figs = [[n, plural(n, 'page') + ' watched']];
+    if (typeof feed.median_days === 'number') figs.push([feed.median_days + ' days', 'data feed lag, median']);
+    if (typeof w.tavily_calls === 'number') figs.push([w.tavily_calls, 'Tavily calls']);
+    if (typeof w.claude_calls === 'number') figs.push([w.claude_calls, 'Claude calls']);
+    if (typeof k.line_count === 'number') figs.push([k.line_count, 'kitchen lines']);
+    if (!changed('stats', figs)) return;
+    var root = $('stats');
+    clear(root);
+    figs.forEach(function (f) {
+      root.appendChild(h('li', { class: 'stat' }, h('span', { class: 'stat__value', text: String(f[0]) }), h('span', { class: 'stat__label', text: f[1] })));
+    });
   }
 
   function renderWatchLine() {
@@ -355,12 +374,13 @@
         }
         if (src.from_cache) append(state, ' · from the saved copy');
       }
-      root.appendChild(h('li', { class: 'source' },
-        h('p', { class: 'source__head' },
-          h('span', { class: 'source__agency', text: has(src.agency) ? src.agency : 'Agency not stated' }), ' ',
-          h('span', { class: 'source__name' }, link(src.url, has(src.name) ? src.name : 'Page'))),
-        h('p', { class: 'source__meta' }, scope ? [h('span', { class: 'chip', text: scope }), ' '] : null, feed),
-        state));
+      var feedTag = src.has_feed ? (has(src.feed_note) && /late/.test(src.feed_note) ? 'feed runs late' : 'has a feed') : 'no data feed';
+      if (src.key === 'fsis') feedTag = 'not in the FDA feed';
+      root.appendChild(h('li', { class: 'source' + (isError ? ' is-error' : ''), title: (scope ? scope + ' · ' : '') + feed },
+        link(src.url, has(src.agency) ? src.agency : 'Agency not stated'),
+        h('span', { class: 'source__count', text: typeof src.items_seen === 'number' ? String(src.items_seen) : '–' }),
+        (typeof src.new_count === 'number' && src.new_count > 0) ? h('span', { class: 'source__new', text: src.new_count + ' new' }) : null,
+        h('span', { class: 'source__feed', text: isError ? 'error' : (src.from_cache ? 'saved copy' : feedTag) })));
     });
     fitStage();
   }
@@ -460,6 +480,15 @@
       var fresh = ui.mode === 'live' && linesNow > 0 && before === 0;
       if (detailCurrent || (detail && n.stage !== 'matched')) ui.hadLines[n.id] = linesNow;
       redraw($('p3'), function () { return buildSheet(n, none, feed, detailCurrent, fresh); });
+      keepFocus(function () {
+        var slot = $('lines-slot');
+        var moved = $('p3').querySelector('ul.lines');
+        clear(slot);
+        if (moved) slot.appendChild(moved);
+        else slot.appendChild(h('p', { class: 'waiting', text: ui.mode === 'feed'
+          ? 'Nothing. On the data feed alone, this kitchen would not know about this recall yet.'
+          : 'The lines print here as soon as the notice is matched.' }));
+      });
       if (fresh) {
         var pulls = n.lines.filter(function (l) { return l.status === 'PULL'; }).length;
         announce('Pull sheet ready: ' + pulls + ' ' + plural(pulls, 'line') + ' to pull.');
@@ -699,10 +728,10 @@
       units[/^(cs|case|cases|ca)$/i.test(String(l.unit || '').trim()) ? 'case' : String(l.unit || '').trim().toLowerCase()] = true;
     });
     var unitKeys = Object.keys(units);
-    var headline;
-    if (!pulls.length) headline = 'Nothing to pull yet';
-    else if (countable && unitKeys.length === 1 && unitKeys[0] === 'case') headline = total + ' ' + plural(total, 'case') + ' to pull';
-    else headline = pulls.length + ' ' + plural(pulls.length, 'line') + ' to pull';
+    var heroN, heroLabel;
+    if (!pulls.length) { heroN = '0'; heroLabel = 'to pull'; }
+    else if (countable && unitKeys.length === 1 && unitKeys[0] === 'case') { heroN = String(total); heroLabel = plural(total, 'case') + ' to pull'; }
+    else { heroN = String(pulls.length); heroLabel = plural(pulls.length, 'line') + ' to pull'; }
 
     var signedPulls = pulls.filter(function (l) { return l.confirmed || l.cleared; }).length;
     var sub = h('p', { class: 'sheet__sub' });
@@ -713,7 +742,8 @@
 
     var ul = h('ul', { class: 'lines' + (fresh ? ' is-fresh' : '') });
     pulls.concat(helds).forEach(function (l) { ul.appendChild(buildLine(l)); });
-    return [h('p', { class: 'sheet__count' + (pulls.length ? '' : ' sheet__count--none'), text: headline }), sub, ul];
+    return [h('p', { class: 'sheet__count' + (pulls.length ? '' : ' sheet__count--none') },
+      h('span', { class: 'hero__n', text: heroN }), h('span', { class: 'hero__label', text: heroLabel })), sub, ul];
   }
 
   function buildFeedView(n, feed) {
