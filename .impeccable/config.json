@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pullsheet/templates/live.html"
+        ],
+        "createdAt": "2026-12-12T19:48:24.701Z",
+        "reason": "Claude triage, not user confirmed: the page colour #F5F2E9 is Sift's existing canvas token (web/src/styles/tokens.css line 17, present in the first commit a461d97); this screen inherits the product's palette"
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "pullsheet/templates/live.html"
+        ],
+        "createdAt": "2026-12-12T19:48:26.348Z",
+        "reason": "Claude triage, not user confirmed: live.css uses a seven-step spacing scale (tight 0.25-0.625rem inside lines, 1.5-3rem and page padding between sections); checked in the rendered page at 1440x900"
+      }
+    ]
+  }
+}
