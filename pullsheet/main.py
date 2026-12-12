@@ -27,11 +27,20 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--poll-interval", type=float, default=2.0)
     ap.add_argument("--no-watch", action="store_true", help="serve without polling")
+    ap.add_argument("--no-live", action="store_true",
+                    help="serve without watching the agency pages")
     args = ap.parse_args()
 
     if not args.no_watch:
         start_watcher(args.poll_interval)
         print(f"[sftp-drop] polling data/watched/ every {args.poll_interval}s")
+
+    if not args.no_live:
+        from pullsheet.live import config as live_config, pipeline as live_pipeline
+
+        live_pipeline.start()
+        print(f"[live] watching {len(live_pipeline.sources.SOURCES)} agency pages every "
+              f"{live_config.INTERVAL}s; open http://{args.host}:{args.port}/live")
 
     uvicorn.run("pullsheet.app:app", host=args.host, port=args.port, log_level="info")
     return 0

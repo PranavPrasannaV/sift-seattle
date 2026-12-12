@@ -7,3 +7,9 @@ python-multipart==0.0.20
 httpx==0.28.1
 openpyxl==3.1.5
 pytest==8.3.4
+
+# Added at the Seattle Build Day, 2026-12-12: the live watch.
+anthropic>=1.0
+tavily-python>=0.7
+python-dotenv>=1.0
+tzdata; sys_platform == "win32"

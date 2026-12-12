@@ -526,3 +526,17 @@ def clear_match(match_id: int, actor: str = Form(""), note: str = Form("")):
 from pullsheet.api import MATCH_DETAIL, adapter_table, router as api_router  # noqa: E402
 
 app.include_router(api_router)
+
+
+# The live watch (Seattle Build Day, 2026-12-12): Tavily fetches, Claude reads,
+# the matcher above decides. Its screen is one static page.
+from fastapi.responses import FileResponse  # noqa: E402
+
+from pullsheet.live import routes as live_routes  # noqa: E402
+
+app.include_router(live_routes.router)
+
+
+@app.get("/live", include_in_schema=False)
+def live_page():
+    return FileResponse(HERE / "templates" / "live.html", media_type="text/html")

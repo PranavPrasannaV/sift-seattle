@@ -40,3 +40,10 @@ data/uploads/
 # opencode session state
 .omo/
 .gstack/
+
+# Keys and the live watch's runtime state are never committed.
+.env
+data/live/
+data/pullsheet.db-wal
+data/pullsheet.db-shm
+.tavily/
